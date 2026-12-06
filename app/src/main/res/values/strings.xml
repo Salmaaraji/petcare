@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+ Projet : PetCare
+ Fichier : strings.xml
+ Description : Textes centralisés de l'application
+ Responsable(s) :
+- Yamane Malak
+ * Raji Salma
+ * Radimi Basma
+ * Talami Abderrahman-->
+<resources>
+    <string name="app_name">PetCare</string>
+
+    <!-- Accueil -->
+    <string name="hint_liste">Appui long sur un animal pour modifier ou supprimer</string>
+    <string name="liste_vide">Aucun animal enregistré</string>
+    <string name="btn_ajouter">Ajouter un animal</string>
+
+    <!-- Menus -->
+    <string name="menu_ajouter">Ajouter un animal</string>
+    <string name="menu_rappels">Rappels</string>
+    <string name="menu_apropos">À propos</string>
+    <string name="popup_modifier">Modifier</string>
+    <string name="popup_supprimer">Supprimer</string>
+
+    <!-- Boîtes de dialogue -->
+    <string name="dialog_supprimer_titre">Supprimer l\'animal</string>
+    <string name="dialog_supprimer_msg">Voulez-vous vraiment supprimer %1$s ?</string>
+    <string name="dialog_supprimer_rappel_titre">Supprimer le rappel</string>
+    <string name="dialog_supprimer_rappel_msg">Voulez-vous vraiment supprimer ce rappel ?</string>
+    <string name="dialog_apropos_titre">À propos de PetCare</string>
+    <string name="dialog_apropos_msg">PetCare : application de suivi des animaux domestiques (fiches, vaccinations et rappels de soins).\n\nModule Développement Mobile - EMSI 2026-2027.</string>
+    <string name="btn_oui">Oui</string>
+    <string name="btn_non">Non</string>
+    <string name="btn_ok">OK</string>
+
+    <!-- Messages -->
+    <string name="msg_animal_supprime">Animal supprimé</string>
+    <string name="msg_rappel_ajoute">Rappel ajouté</string>
+    <string name="msg_rappel_supprime">Rappel supprimé</string>
+    <string name="msg_aucun_animal">Ajoutez d\'abord un animal</string>
+    <string name="msg_choisir_date_heure">Choisissez la date et l\'heure du rappel</string>
+
+    <!-- Fiche d'un animal -->
+    <string name="titre_fiche">Fiche de l\'animal</string>
+    <string name="label_espece">Espèce</string>
+    <string name="label_sexe">Sexe</string>
+    <string name="label_naissance">Date de naissance</string>
+    <string name="label_age">Âge</string>
+    <string name="label_poids">Poids</string>
+    <string name="label_rappels_animal">Rappels programmés</string>
+    <string name="aucun_rappel">Aucun rappel pour cet animal</string>
+    <string name="age_format">%1$d an(s)</string>
+    <string name="poids_format">%1$.1f kg</string>
+    <string name="btn_rappel">Programmer un rappel</string>
+    <string name="btn_modifier">Modifier</string>
+    <string name="btn_retour">Retour</string>
+    <string name="desc_image_animal">Illustration de l\'animal</string>
+
+    <!-- Rappels -->
+    <string name="titre_rappels">Rappels de soins</string>
+    <string name="label_animal">Animal</string>
+    <string name="label_soin">Type de soin</string>
+    <string name="btn_date">Choisir la date</string>
+    <string name="btn_heure">Choisir l\'heure</string>
+    <string name="cb_activer">Activer le rappel</string>
+    <string name="btn_ajouter_rappel">Ajouter le rappel</string>
+    <string name="titre_liste_rappels">Rappels programmés (appui long pour supprimer)</string>
+    <string name="liste_rappels_vide">Aucun rappel programmé</string>
+
+    <string-array name="soins_array">
+        <item>Vaccin</item>
+        <item>Vermifuge</item>
+        <item>Visite vétérinaire</item>
+        <item>Toilettage</item>
+        <item>Autre</item>
+    </string-array>
+
+    <!-- Formulaire d'ajout / modification -->
+    <string name="hint_nom">Nom</string>
+    <string name="hint_date_naissance">Date de naissance (jj/mm/aaaa)</string>
+    <string name="hint_poids">Poids (kg)</string>
+    <string name="sexe_male">Mâle</string>
+    <string name="sexe_femelle">Femelle</string>
+    <string name="btn_choisir">Choisir</string>
+    <string name="btn_enregistrer">Enregistrer</string>
+    <string name="btn_annuler">Annuler</string>
+</resources>

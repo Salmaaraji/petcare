@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+ Projet : PetCare
+ Fichier : colors.xml
+ Description : Couleurs de l'application
+ Responsable(s) :
+- Yamane Malak
+ * Raji Salma
+ * Radimi Basma
+ * Talami Abderrahman-->
+<resources>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+    <color name="primary">#FF2E7D6B</color>
+    <color name="primary_dark">#FF1F5A4C</color>
+    <color name="accent">#FFF2A93B</color>
+    <color name="background">#FFF4F7F6</color>
+    <color name="card_border">#FFDDE5E2</color>
+    <color name="text_secondary">#FF616161</color>
+</resources>

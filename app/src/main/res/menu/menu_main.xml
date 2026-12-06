@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+ Projet : PetCare
+ Fichier : menu_main.xml
+ Description : Menu d'options de l'écran d'accueil
+ Responsable(s) :
+- Yamane Malak
+ * Raji Salma
+ * Radimi Basma
+ * Talami Abderrahman-->
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item
+        android:id="@+id/action_ajouter"
+        android:title="@string/menu_ajouter"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/action_rappels"
+        android:title="@string/menu_rappels"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/action_apropos"
+        android:title="@string/menu_apropos"
+        app:showAsAction="never" />
+</menu>

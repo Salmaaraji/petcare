@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+ Projet : PetCare
+ Fichier : activity_animal_detail.xml
+ Description : Interface graphique de la fiche détaillée d'un animal
+ Responsable(s) :
+- Yamane Malak
+ * Raji Salma
+ * Radimi Basma
+ * Talami Abderrahman-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <androidx.appcompat.widget.Toolbar
+        android:id="@+id/toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="?attr/actionBarSize"
+        android:background="@color/primary"
+        android:theme="@style/ThemeOverlay.AppCompat.Dark.ActionBar" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <FrameLayout
+                android:layout_width="96dp"
+                android:layout_height="96dp"
+                android:layout_gravity="center_horizontal"
+                android:background="@drawable/bg_card">
+
+                <ImageView
+                    android:id="@+id/ivAnimal"
+                    android:layout_width="64dp"
+                    android:layout_height="64dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="@string/desc_image_animal"
+                    android:src="@drawable/ic_paw" />
+            </FrameLayout>
+
+            <TextView
+                android:id="@+id/tvNomTitre"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:gravity="center"
+                android:textSize="24sp"
+                android:textStyle="bold" />
+
+            <TableLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:stretchColumns="1">
+
+                <TableRow android:paddingTop="6dp" android:paddingBottom="6dp">
+                    <TextView
+                        android:text="@string/label_espece"
+                        android:textStyle="bold" />
+                    <TextView
+                        android:id="@+id/tvEspece"
+                        android:gravity="end" />
+                </TableRow>
+
+                <TableRow android:paddingTop="6dp" android:paddingBottom="6dp">
+                    <TextView
+                        android:text="@string/label_sexe"
+                        android:textStyle="bold" />
+                    <TextView
+                        android:id="@+id/tvSexe"
+                        android:gravity="end" />
+                </TableRow>
+
+                <TableRow android:paddingTop="6dp" android:paddingBottom="6dp">
+                    <TextView
+                        android:text="@string/label_naissance"
+                        android:textStyle="bold" />
+                    <TextView
+                        android:id="@+id/tvNaissance"
+                        android:gravity="end" />
+                </TableRow>
+
+                <TableRow android:paddingTop="6dp" android:paddingBottom="6dp">
+                    <TextView
+                        android:text="@string/label_age"
+                        android:textStyle="bold" />
+                    <TextView
+                        android:id="@+id/tvAge"
+                        android:gravity="end" />
+                </TableRow>
+
+                <TableRow android:paddingTop="6dp" android:paddingBottom="6dp">
+                    <TextView
+                        android:text="@string/label_poids"
+                        android:textStyle="bold" />
+                    <TextView
+                        android:id="@+id/tvPoids"
+                        android:gravity="end" />
+                </TableRow>
+            </TableLayout>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="@string/label_rappels_animal"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvRappels"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:textColor="@color/text_secondary" />
+
+            <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/btnRappel"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:background="@drawable/bg_button"
+                android:text="@string/btn_rappel"
+                android:textColor="@color/white" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:orientation="horizontal">
+
+                <androidx.appcompat.widget.AppCompatButton
+                    android:id="@+id/btnModifier"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="6dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_button_outline"
+                    android:text="@string/btn_modifier"
+                    android:textColor="@color/primary" />
+
+                <androidx.appcompat.widget.AppCompatButton
+                    android:id="@+id/btnRetour"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_button_outline"
+                    android:text="@string/btn_retour"
+                    android:textColor="@color/primary" />
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>
