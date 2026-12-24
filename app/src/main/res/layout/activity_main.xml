@@ -40,6 +40,8 @@
 
     <ListView
         android:id="@+id/listAnimaux"
+        android:divider="@android:color/transparent"
+        android:dividerHeight="10dp"
         android:layout_width="0dp"
         android:layout_height="0dp"
         android:layout_marginStart="12dp"

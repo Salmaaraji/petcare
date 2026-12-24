@@ -17,6 +17,7 @@ import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.ListView;
+import android.widget.SimpleCursorAdapter;
 import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -29,42 +30,17 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
-import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.List;
 import java.util.Locale;
 
 public class RappelActivity extends AppCompatActivity {
 
-    /** Rappel de soin (utilisé aussi par AddAnimalActivity et AnimalDetailActivity). */
-    public static class Rappel {
-        public String animal;
-        public String soin;
-        public String date;
-        public String heure;
-        public boolean actif;
-
-        public Rappel(String animal, String soin, String date, String heure, boolean actif) {
-            this.animal = animal;
-            this.soin = soin;
-            this.date = date;
-            this.heure = heure;
-            this.actif = actif;
-        }
-
-        @Override
-        public String toString() {
-            return animal + " - " + soin + "\n" + date + " à " + heure
-                    + (actif ? "" : "  (désactivé)");
-        }
-    }
-
-    // static : les rappels restent en mémoire pendant toute l'utilisation de l'application
-    public static ArrayList<Rappel> rappels = new ArrayList<>();
-
     private Spinner spAnimal, spSoin;
     private Button btnDate, btnHeure;
     private CheckBox cbActif;
-    private ArrayAdapter<Rappel> adapter;
+    private SimpleCursorAdapter adapter;
+    private AppDataBase dataBase;
     private String dateChoisie = null;
     private String heureChoisie = null;
 
@@ -94,19 +70,19 @@ public class RappelActivity extends AppCompatActivity {
         ListView listRappels = findViewById(R.id.listRappels);
         TextView tvAucunRappel = findViewById(R.id.tvAucunRappel);
 
+        dataBase = AppDataBase.getInstance(this);
+
         // Spinner des animaux
-        ArrayList<String> noms = new ArrayList<>();
-        for (Animal a : AnimalStore.animaux) noms.add(a.getNom());
-        ArrayAdapter<String> adapterAnimal = new ArrayAdapter<>(this,
-                android.R.layout.simple_spinner_item, noms);
+        List<Animal> animaux = dataBase.animalDAO().lister();
+        ArrayAdapter<Animal> adapterAnimal = new ArrayAdapter<>(this,
+                android.R.layout.simple_spinner_item, animaux);
         adapterAnimal.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         spAnimal.setAdapter(adapterAnimal);
 
-        // Animal présélectionné (donnée reçue avec putExtra / getStringExtra)
-        String animalRecu = getIntent().getStringExtra("animal");
-        if (animalRecu != null) {
-            int index = noms.indexOf(animalRecu);
-            if (index >= 0) spAnimal.setSelection(index);
+        // Animal présélectionné (donnée reçue avec putExtra / getIntExtra)
+        int animalRecu = getIntent().getIntExtra("animalId", -1);
+        for (int i = 0; i < animaux.size(); i++) {
+            if (animaux.get(i).getId() == animalRecu) spAnimal.setSelection(i);
         }
 
         // Spinner des types de soin
@@ -124,11 +100,13 @@ public class RappelActivity extends AppCompatActivity {
         }
 
         // Liste des rappels
-        adapter = new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, rappels);
+        adapter = new SimpleCursorAdapter(this, R.layout.item_liste,
+                dataBase.rappelDAO().afficher(), new String[]{"titre", "details"},
+                new int[]{android.R.id.text1, android.R.id.text2}, 0);
         listRappels.setAdapter(adapter);
         listRappels.setEmptyView(tvAucunRappel);
         listRappels.setOnItemLongClickListener((parent, view, position, id) -> {
-            confirmerSuppression(position);
+            confirmerSuppression((int) id);
             return true;
         });
 
@@ -162,10 +140,11 @@ public class RappelActivity extends AppCompatActivity {
             Toast.makeText(this, R.string.msg_choisir_date_heure, Toast.LENGTH_SHORT).show();
             return;
         }
-        String animal = spAnimal.getSelectedItem().toString();
+        Animal animal = (Animal) spAnimal.getSelectedItem();
         String soin = spSoin.getSelectedItem().toString();
-        rappels.add(new Rappel(animal, soin, dateChoisie, heureChoisie, cbActif.isChecked()));
-        adapter.notifyDataSetChanged();
+        dataBase.rappelDAO().ajouter(new Rappel(animal.getId(), soin, dateChoisie,
+                heureChoisie, cbActif.isChecked()));
+        actualiserListe();
 
         dateChoisie = null;
         heureChoisie = null;
@@ -174,18 +153,27 @@ public class RappelActivity extends AppCompatActivity {
         Toast.makeText(this, R.string.msg_rappel_ajoute, Toast.LENGTH_SHORT).show();
     }
 
-    private void confirmerSuppression(int position) {
-        if (position < 0 || position >= rappels.size()) return;
+    private void confirmerSuppression(int rappelId) {
         new AlertDialog.Builder(this)
                 .setTitle(R.string.dialog_supprimer_rappel_titre)
                 .setMessage(R.string.dialog_supprimer_rappel_msg)
                 .setPositiveButton(R.string.btn_oui, (dialog, which) -> {
-                    rappels.remove(position);
-                    adapter.notifyDataSetChanged();
+                    dataBase.rappelDAO().supprimer(rappelId);
+                    actualiserListe();
                     Toast.makeText(this, R.string.msg_rappel_supprime, Toast.LENGTH_SHORT).show();
                 })
                 .setNegativeButton(R.string.btn_non, null)
                 .show();
+    }
+
+    private void actualiserListe() {
+        adapter.changeCursor(dataBase.rappelDAO().afficher());
+    }
+
+    @Override
+    protected void onDestroy() {
+        adapter.changeCursor(null); // ferme le Cursor
+        super.onDestroy();
     }
 
     @Override

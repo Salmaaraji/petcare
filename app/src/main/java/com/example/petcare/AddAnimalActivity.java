@@ -42,8 +42,8 @@ public class AddAnimalActivity extends AppCompatActivity {
     private RadioGroup rgSexe;
     private RadioButton rbMale, rbFemelle;
 
-    private int position = -1;      // -1 = mode ajout, sinon index de l'animal à modifier
-    private String ancienNom = null;
+    private int animalId = -1;      // -1 = mode ajout, sinon id de l'animal à modifier
+    private AnimalDAO animalDAO;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -73,17 +73,19 @@ public class AddAnimalActivity extends AppCompatActivity {
         Button btnEnregistrer = findViewById(R.id.btnEnregistrer);
         Button btnAnnuler = findViewById(R.id.btnAnnuler);
 
-        // Mode modification si une position valide est transmise
-        int pos = getIntent().getIntExtra("position", -1);
-        boolean modification = pos >= 0 && pos < AnimalStore.animaux.size();
+        animalDAO = AppDataBase.getInstance(this).animalDAO();
 
+        // Mode modification si un identifiant valide est transmis
+        int idRecu = getIntent().getIntExtra("animalId", -1);
         ArrayList<String> especes = new ArrayList<>(Arrays.asList(ESPECES));
         Animal aModifier = null;
-        if (modification) {
-            position = pos;
-            aModifier = AnimalStore.animaux.get(pos);
-            if (!especes.contains(aModifier.getEspece())) {
-                especes.add(aModifier.getEspece());
+        if (idRecu != -1) {
+            aModifier = animalDAO.chercher(idRecu);
+            if (aModifier != null) {
+                animalId = idRecu;
+                if (!especes.contains(aModifier.getEspece())) {
+                    especes.add(aModifier.getEspece());
+                }
             }
         }
 
@@ -93,7 +95,6 @@ public class AddAnimalActivity extends AppCompatActivity {
         spEspece.setAdapter(adapterEspece);
 
         if (aModifier != null) {
-            ancienNom = aModifier.getNom();
             etNom.setText(aModifier.getNom());
             spEspece.setSelection(especes.indexOf(aModifier.getEspece()));
             if ("Femelle".equalsIgnoreCase(aModifier.getSexe())) {
@@ -143,8 +144,8 @@ public class AddAnimalActivity extends AppCompatActivity {
             etNom.requestFocus();
             return;
         }
-        for (int i = 0; i < AnimalStore.animaux.size(); i++) {
-            if (i != position && AnimalStore.animaux.get(i).getNom().equalsIgnoreCase(nom)) {
+        for (Animal autre : animalDAO.lister()) {
+            if (autre.getId() != animalId && autre.getNom().equalsIgnoreCase(nom)) {
                 etNom.setError("Un animal portant ce nom existe déjà");
                 etNom.requestFocus();
                 return;
@@ -193,17 +194,12 @@ public class AddAnimalActivity extends AppCompatActivity {
         String sexe = rbFemelle.isChecked() ? "Femelle" : "Mâle";
         Animal animal = new Animal(nom, espece, sexe, date, poids);
 
-        if (position >= 0) {
-            AnimalStore.animaux.set(position, animal);
-            // Si le nom a changé, on répercute sur les rappels de cet animal
-            if (ancienNom != null && !ancienNom.equals(nom)) {
-                for (RappelActivity.Rappel r : RappelActivity.rappels) {
-                    if (r.animal.equals(ancienNom)) r.animal = nom;
-                }
-            }
+        if (animalId != -1) {
+            animal.setId(animalId); // @Update utilise la clé primaire
+            animalDAO.modifier(animal);
             Toast.makeText(this, "Animal modifié", Toast.LENGTH_SHORT).show();
         } else {
-            AnimalStore.animaux.add(animal);
+            animalDAO.ajouter(animal);
             Toast.makeText(this, "Animal ajouté", Toast.LENGTH_SHORT).show();
         }
         finish();

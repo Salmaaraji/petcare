@@ -22,7 +22,8 @@ import androidx.core.view.WindowInsetsCompat;
 
 public class AnimalDetailActivity extends AppCompatActivity {
 
-    private int position = -1;
+    private int animalId = -1;
+    private AppDataBase dataBase;
     private TextView tvNomTitre, tvEspece, tvSexe, tvNaissance, tvAge, tvPoids, tvRappels;
 
     @Override
@@ -52,18 +53,18 @@ public class AnimalDetailActivity extends AppCompatActivity {
         tvRappels = findViewById(R.id.tvRappels);
 
         // Donnée reçue de MainActivity
-        position = getIntent().getIntExtra("position", -1);
+        dataBase = AppDataBase.getInstance(this);
+        animalId = getIntent().getIntExtra("animalId", -1);
 
         findViewById(R.id.btnRappel).setOnClickListener(v -> {
-            if (position < 0 || position >= AnimalStore.animaux.size()) return;
             Intent intent = new Intent(this, RappelActivity.class);
-            intent.putExtra("animal", AnimalStore.animaux.get(position).getNom());
+            intent.putExtra("animalId", animalId);
             startActivity(intent);
         });
 
         findViewById(R.id.btnModifier).setOnClickListener(v -> {
             Intent intent = new Intent(this, AddAnimalActivity.class);
-            intent.putExtra("position", position);
+            intent.putExtra("animalId", animalId);
             startActivity(intent);
         });
 
@@ -77,11 +78,11 @@ public class AnimalDetailActivity extends AppCompatActivity {
     }
 
     private void afficherAnimal() {
-        if (position < 0 || position >= AnimalStore.animaux.size()) {
+        Animal a = dataBase.animalDAO().chercher(animalId);
+        if (a == null) {
             finish();
             return;
         }
-        Animal a = AnimalStore.animaux.get(position);
         tvNomTitre.setText(a.getNom());
         tvEspece.setText(a.getEspece());
         tvSexe.setText(a.getSexe());
@@ -90,12 +91,10 @@ public class AnimalDetailActivity extends AppCompatActivity {
         tvPoids.setText(getString(R.string.poids_format, a.getPoids()));
 
         StringBuilder sb = new StringBuilder();
-        for (RappelActivity.Rappel r : RappelActivity.rappels) {
-            if (r.animal.equals(a.getNom())) {
-                if (sb.length() > 0) sb.append("\n");
-                sb.append("• ").append(r.soin).append(" - ").append(r.date)
-                        .append(" ").append(r.heure);
-            }
+        for (Rappel r : dataBase.rappelDAO().listerPourAnimal(animalId)) {
+            if (sb.length() > 0) sb.append("\n");
+            sb.append("• ").append(r.soin).append(" - ").append(r.date)
+                    .append(" ").append(r.heure);
         }
         tvRappels.setText(sb.length() == 0 ? getString(R.string.aucun_rappel) : sb.toString());
     }

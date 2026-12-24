@@ -11,13 +11,15 @@
 package com.example.petcare;
 
 import android.content.Intent;
+import android.database.Cursor;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
-import android.widget.ArrayAdapter;
 import android.widget.ListView;
+import android.widget.SimpleCursorAdapter;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
@@ -34,10 +36,8 @@ public class MainActivity extends AppCompatActivity {
 
     private static final String TAG = "PetCare-Main";
 
-    // static : survit au changement d'orientation (l'activité est recréée)
-    private static boolean donneesInitialisees = false;
-
-    private ArrayAdapter<Animal> adapter;
+    private AnimalDAO animalDAO;
+    private SimpleCursorAdapter adapter;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -54,29 +54,33 @@ public class MainActivity extends AppCompatActivity {
         Toolbar toolbar = findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
 
-        // Données fictives (une seule fois)
-        if (!donneesInitialisees) {
-            AnimalStore.animaux.add(new Animal("Max", "Chien", "Mâle", "12/03/2022", 24.5));
-            AnimalStore.animaux.add(new Animal("Luna", "Chat", "Femelle", "05/07/2021", 4.2));
-            AnimalStore.animaux.add(new Animal("Coco", "Oiseau", "Mâle", "20/01/2023", 0.4));
-            donneesInitialisees = true;
-        }
+        animalDAO = AppDataBase.getInstance(this).animalDAO();
 
         ListView listAnimaux = findViewById(R.id.listAnimaux);
-        adapter = new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, AnimalStore.animaux);
+        adapter = new SimpleCursorAdapter(this, R.layout.item_liste, null,
+                new String[]{"nom", "espece"},
+                new int[]{android.R.id.text1, android.R.id.text2}, 0);
+        // Deuxième ligne : espèce et âge
+        adapter.setViewBinder((view, cursor, column) -> {
+            if (view.getId() != android.R.id.text2) return false;
+            String date = cursor.getString(cursor.getColumnIndexOrThrow("dateNaissance"));
+            ((TextView) view).setText(cursor.getString(column) + " - "
+                    + getString(R.string.age_format, Animal.calculerAge(date)));
+            return true;
+        });
         listAnimaux.setAdapter(adapter);
         listAnimaux.setEmptyView(findViewById(R.id.tvVide));
 
-        // Clic : ouvrir la fiche de l'animal (position transmise avec putExtra)
+        // Clic : ouvrir la fiche de l'animal (identifiant transmis avec putExtra)
         listAnimaux.setOnItemClickListener((parent, view, position, id) -> {
             Intent intent = new Intent(MainActivity.this, AnimalDetailActivity.class);
-            intent.putExtra("position", position);
+            intent.putExtra("animalId", (int) id);
             startActivity(intent);
         });
 
         // Appui long : PopupMenu (modifier / supprimer)
         listAnimaux.setOnItemLongClickListener((parent, view, position, id) -> {
-            afficherPopup(view, position);
+            afficherPopup(view, (int) id);
             return true;
         });
 
@@ -85,18 +89,18 @@ public class MainActivity extends AppCompatActivity {
     }
 
     // ---------- PopupMenu ----------
-    private void afficherPopup(View ancre, int position) {
+    private void afficherPopup(View ancre, int animalId) {
         PopupMenu popup = new PopupMenu(this, ancre);
         popup.getMenuInflater().inflate(R.menu.menu_popup, popup.getMenu());
         popup.setOnMenuItemClickListener(item -> {
             int id = item.getItemId();
             if (id == R.id.popup_modifier) {
                 Intent intent = new Intent(MainActivity.this, AddAnimalActivity.class);
-                intent.putExtra("position", position);
+                intent.putExtra("animalId", animalId);
                 startActivity(intent);
                 return true;
             } else if (id == R.id.popup_supprimer) {
-                confirmerSuppression(position);
+                confirmerSuppression(animalId);
                 return true;
             }
             return false;
@@ -105,16 +109,16 @@ public class MainActivity extends AppCompatActivity {
     }
 
     // ---------- AlertDialog de confirmation ----------
-    private void confirmerSuppression(int position) {
-        if (position < 0 || position >= AnimalStore.animaux.size()) return;
-        final String nom = AnimalStore.animaux.get(position).getNom();
+    private void confirmerSuppression(int animalId) {
+        Animal animal = animalDAO.chercher(animalId);
+        if (animal == null) return;
+        final String nom = animal.getNom();
         new AlertDialog.Builder(this)
                 .setTitle(R.string.dialog_supprimer_titre)
                 .setMessage(getString(R.string.dialog_supprimer_msg, nom))
                 .setPositiveButton(R.string.btn_oui, (dialog, which) -> {
-                    AnimalStore.animaux.remove(position);
-                    RappelActivity.rappels.removeIf(r -> r.animal.equals(nom));
-                    adapter.notifyDataSetChanged();
+                    animalDAO.supprimer(animalId); // ses rappels sont supprimés (CASCADE)
+                    actualiserListe();
                     Toast.makeText(this, R.string.msg_animal_supprime, Toast.LENGTH_SHORT).show();
                 })
                 .setNegativeButton(R.string.btn_non, null)
@@ -164,7 +168,11 @@ public class MainActivity extends AppCompatActivity {
         super.onResume();
         Log.d(TAG, "onResume()");
         // Actualiser l'affichage après un ajout / une modification
-        adapter.notifyDataSetChanged();
+        actualiserListe();
+    }
+
+    private void actualiserListe() {
+        adapter.changeCursor(animalDAO.afficher());
     }
 
     @Override
@@ -181,6 +189,7 @@ public class MainActivity extends AppCompatActivity {
 
     @Override
     protected void onDestroy() {
+        adapter.changeCursor(null); // ferme le Cursor
         super.onDestroy();
         Log.d(TAG, "onDestroy() - isChangingConfigurations=" + isChangingConfigurations());
     }
